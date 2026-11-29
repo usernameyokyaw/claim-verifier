@@ -66,10 +66,18 @@ class ClaudeCodeLLM:
             "claude", "-p", "--model", self.model, "--system-prompt", system,
             "--max-turns", "1", "--tools", "", "--strict-mcp-config", "--no-session-persistence",
         ]
-        out = subprocess.run(cmd, input=user, capture_output=True, text=True, timeout=self.timeout)
-        if out.returncode != 0:
-            raise RuntimeError(f"claude -p failed: {out.stderr.strip()[:500]}")
-        return out.stdout
+        # A single call sometimes fails for a moment (network, busy server).
+        # Try up to 3 times, waiting longer each time, before giving up.
+        import time
+
+        for attempt in range(3):
+            out = subprocess.run(cmd, input=user, capture_output=True, text=True, timeout=self.timeout)
+            if out.returncode == 0:
+                return out.stdout
+            if attempt < 2:
+                time.sleep(15 * (attempt + 1))
+        detail = (out.stderr.strip() or out.stdout.strip())[:500]
+        raise RuntimeError(f"claude -p failed (exit {out.returncode}) after 3 tries: {detail}")
 
 
 def get_llm() -> LLM:
