@@ -59,3 +59,11 @@ def test_loop_stops_at_max_rounds():
 def test_baseline_counts_bad_citations():
     b = baseline_claim("x", ScriptedLLM([REAL, FAKE]), Lib())
     assert [c["ok"] for c in b["citations"]] == [True, False]
+
+
+def test_backend_choice(monkeypatch):
+    from claim_verifier import llm
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("CLAIM_VERIFIER_BACKEND", raising=False)
+    assert isinstance(llm.get_llm(), llm.ClaudeCodeLLM)

@@ -14,7 +14,7 @@ from pathlib import Path
 from claim_verifier.agents import verify_claim
 from claim_verifier.arxiv_client import ArxivClient
 from claim_verifier.baseline import baseline_claim
-from claim_verifier.llm import AnthropicLLM
+from claim_verifier.llm import get_llm
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -48,7 +48,7 @@ def main():
 
     claims = [json.loads(l) for l in (ROOT / "data/claims.jsonl").read_text().splitlines() if l.strip()]
     claims = claims[: args.limit] if args.limit else claims
-    llm, lib = AnthropicLLM(), ArxivClient()
+    llm, lib = get_llm(), ArxivClient()
 
     rows = []
     for c in claims:
@@ -67,7 +67,7 @@ def main():
     out_dir = ROOT / "results"
     out_dir.mkdir(exist_ok=True)
     path = out_dir / f"run-{time.strftime('%Y%m%d-%H%M%S')}.json"
-    path.write_text(json.dumps({"model": llm.model, "summary": summary, "rows": rows}, indent=2))
+    path.write_text(json.dumps({"backend": type(llm).__name__, "model": llm.model, "summary": summary, "rows": rows}, indent=2))
     print(json.dumps(summary, indent=2))
     print(f"saved {path}")
 

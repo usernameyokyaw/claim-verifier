@@ -6,9 +6,9 @@ import sys
 
 from claim_verifier.agents import verify_claim
 from claim_verifier.arxiv_client import ArxivClient
-from claim_verifier.llm import AnthropicLLM
+from claim_verifier.llm import get_llm
 
-state = verify_claim(" ".join(sys.argv[1:]), AnthropicLLM(), ArxivClient())
+state = verify_claim(" ".join(sys.argv[1:]), get_llm(), ArxivClient())
 for line in state["trace"]:
     print("-", line)
 print(f"\nLABEL: {state['label']}\n{state['reasoning']}")

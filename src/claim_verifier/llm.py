@@ -44,3 +44,36 @@ class AnthropicLLM:
             messages=[{"role": "user", "content": user}],
         )
         return "".join(b.text for b in msg.content if b.type == "text")
+
+
+class ClaudeCodeLLM:
+    """Runs the model through the local Claude Code CLI (`claude -p`).
+
+    Uses the Claude subscription the computer is logged in with, so no API key
+    or extra cost for local runs. Slower than the API. Not usable on a hosted
+    demo, where nobody is logged in.
+    """
+
+    def __init__(self, model: str | None = None, timeout: int = 300):
+        self.model = model or os.environ.get("CLAIM_VERIFIER_MODEL", "sonnet")
+        self.timeout = timeout
+
+    def ask(self, system: str, user: str) -> str:
+        import subprocess
+
+        cmd = ["claude", "-p", "--model", self.model, "--system-prompt", system, "--max-turns", "1"]
+        out = subprocess.run(cmd, input=user, capture_output=True, text=True, timeout=self.timeout)
+        if out.returncode != 0:
+            raise RuntimeError(f"claude -p failed: {out.stderr.strip()[:500]}")
+        return out.stdout
+
+
+def get_llm() -> LLM:
+    """Pick the backend: CLAIM_VERIFIER_BACKEND=api|claude-code.
+
+    Default: the API when ANTHROPIC_API_KEY is set, otherwise Claude Code.
+    """
+    backend = os.environ.get("CLAIM_VERIFIER_BACKEND")
+    if backend is None:
+        backend = "api" if os.environ.get("ANTHROPIC_API_KEY") else "claude-code"
+    return AnthropicLLM() if backend == "api" else ClaudeCodeLLM()
