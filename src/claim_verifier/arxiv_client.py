@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import time
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
@@ -39,21 +40,36 @@ def _parse(xml_text: str) -> list[Paper]:
 
 
 class ArxivClient:
-    def __init__(self, timeout: float = 30.0):
+    """arXiv asks API users to wait about 3 seconds between requests."""
+
+    def __init__(self, timeout: float = 30.0, min_interval: float = 3.0):
         self._http = httpx.Client(timeout=timeout)
+        self._min_interval = min_interval
+        self._last = 0.0
+        self._cache: dict[str, Paper | None] = {}
+
+    def _fetch(self, params: dict) -> str:
+        wait = self._min_interval - (time.monotonic() - self._last)
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            r = self._http.get(API_URL, params=params)
+        finally:
+            self._last = time.monotonic()
+        r.raise_for_status()
+        return r.text
 
     def get(self, arxiv_id: str) -> Paper | None:
         """Return the paper, or None if the id does not exist."""
         if not is_valid_id_format(arxiv_id):
             return None
-        r = self._http.get(API_URL, params={"id_list": arxiv_id})
-        r.raise_for_status()
-        papers = _parse(r.text)
-        return papers[0] if papers else None
+        if arxiv_id not in self._cache:
+            papers = _parse(self._fetch({"id_list": arxiv_id}))
+            self._cache[arxiv_id] = papers[0] if papers else None
+        return self._cache[arxiv_id]
 
     def search(self, query: str, max_results: int = 5) -> list[Paper]:
-        r = self._http.get(
-            API_URL, params={"search_query": f"all:{query}", "max_results": max_results}
-        )
-        r.raise_for_status()
-        return _parse(r.text)
+        papers = _parse(self._fetch({"search_query": f"all:{query}", "max_results": max_results}))
+        for p in papers:
+            self._cache.setdefault(p.arxiv_id, p)
+        return papers
