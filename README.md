@@ -42,8 +42,13 @@ rate, against a single-LLM baseline. Results will be published here.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev,agents]"
 pytest
+
+# needs an Anthropic API key
+export ANTHROPIC_API_KEY=...
+python scripts/check_claim.py "The largest language models are the most truthful."
+python scripts/run_eval.py --limit 3   # full run: drop --limit
 ```
 
 ## How this was built
