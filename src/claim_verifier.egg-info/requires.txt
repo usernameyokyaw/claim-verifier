@@ -1,0 +1,11 @@
+httpx>=0.27
+
+[agents]
+langgraph>=0.2
+langchain-anthropic>=0.2
+
+[demo]
+gradio>=4.0
+
+[dev]
+pytest>=8.0

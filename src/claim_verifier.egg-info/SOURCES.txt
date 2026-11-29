@@ -1,0 +1,11 @@
+README.md
+pyproject.toml
+src/claim_verifier/__init__.py
+src/claim_verifier/arxiv_client.py
+src/claim_verifier/verify.py
+src/claim_verifier.egg-info/PKG-INFO
+src/claim_verifier.egg-info/SOURCES.txt
+src/claim_verifier.egg-info/dependency_links.txt
+src/claim_verifier.egg-info/requires.txt
+src/claim_verifier.egg-info/top_level.txt
+tests/test_verify.py
