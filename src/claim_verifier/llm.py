@@ -61,7 +61,11 @@ class ClaudeCodeLLM:
     def ask(self, system: str, user: str) -> str:
         import subprocess
 
-        cmd = ["claude", "-p", "--model", self.model, "--system-prompt", system, "--max-turns", "1"]
+        # No tools, no MCP servers, and don't save each call as a Claude Code session
+        cmd = [
+            "claude", "-p", "--model", self.model, "--system-prompt", system,
+            "--max-turns", "1", "--tools", "", "--strict-mcp-config", "--no-session-persistence",
+        ]
         out = subprocess.run(cmd, input=user, capture_output=True, text=True, timeout=self.timeout)
         if out.returncode != 0:
             raise RuntimeError(f"claude -p failed: {out.stderr.strip()[:500]}")
