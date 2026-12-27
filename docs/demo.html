@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Claim Verifier · Evidence explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:28px 5% 60px;max-width:1120px;background:#f6f5ef;color:#142f31;font:16px/1.5 system-ui,sans-serif}
+header,nav,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #bbc8c0;padding-bottom:18px}
+b,small,label,output{font-weight:650}small,label{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#46615c}
+h1,h2{font:normal clamp(28px,4vw,46px)/1.13 Georgia,serif;margin:24px 0 10px;letter-spacing:-.025em}
+h2{font-size:27px;margin-top:8px}p{margin:8px 0 18px}nav{margin:25px 0 16px}
+button,select,textarea{font:inherit;border:1px solid #a2b6ae;background:white;color:inherit;padding:9px 13px;border-radius:7px}
+button,select{cursor:pointer}button:hover{background:#dfeee5}button:disabled{opacity:.45;cursor:default}select{max-width:100%}
+section{padding:clamp(16px,3vw,30px);background:white;border:1px solid #d7ded7;border-radius:14px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid div{background:#edf3ee;border-radius:8px;padding:15px}
+strong{display:block;font-size:19px;margin:4px 0}a,output{color:#006657}a{overflow-wrap:anywhere}
+textarea{width:100%;margin:6px 0;resize:vertical}#check{background:#095b50;color:white}#status{display:block;margin-top:12px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.grid div{padding:10px}strong{display:inline;margin-left:10px}}
+</style>
+<header><b>✓ &nbsp; Claim Verifier</b><small>Offline demo · Recorded predictions</small></header>
+<main>
+<h1>Explore the evidence</h1>
+<p id="summary"></p>
+<nav aria-label="Choose claim">
+<label for="pick">Claim</label><select id="pick"></select>
+<button id="prev">← Previous</button><button id="next">Next →</button>
+<button id="diff">Next disagreement</button>
+</nav>
+<section>
+<small id="index"></small><h2 id="claim"></h2>
+<div class="grid">
+<div><small>Reference</small><strong id="gold"></strong>Hand label</div>
+<div><small>Agents</small><strong id="agents"></strong><span id="agentCount"></span></div>
+<div><small>Single prompt</small><strong id="baseline"></strong><span id="baseCount"></span></div>
+</div>
+<p id="note"></p>
+<div id="papers"></div>
+</section>
+<section>
+<small>Interactive · Runs in your browser</small>
+<h2>Does the quote appear in the text?</h2>
+<p>Try the reference excerpt or paste an abstract. Matching ignores case, punctuation and extra spaces. This checks wording only. It cannot establish whether a paper supports the claim.</p>
+<label for="source">Source text</label><textarea id="source" rows="4"></textarea>
+<label for="quote">Proposed quote</label><textarea id="quote" rows="3"></textarea>
+<div class="row"><button id="check">Check quote</button><button id="reset">Reset example</button></div>
+<output id="status" role="status"></output>
+</section>
+<p>Predictions come from a saved Sonnet run. No model or arXiv requests are made here. Use the Python CLI for a new claim.</p>
+<a href="https://github.com/usernameyokyaw/claim-verifier">Source and evaluation method ↗</a>
+</main>
+<script id="dataset" type="application/json">[
+  {
+    "id": "c01",
+    "claim": "Chain-of-Verification (CoVe) reduces hallucinations in LLMs on list-based questions, closed-book QA and long-form generation.",
+    "gold": "supported",
+    "agents": "supported",
+    "baseline": "supported",
+    "accepted": 1,
+    "rejected": 0,
+    "total": 2,
+    "failed": 1,
+    "evidence": [
+      {
+        "arxiv_id": "2309.11495v2",
+        "quote": "In experiments, we show CoVe decreases hallucinations across a variety of tasks, from list-based questions from Wikidata, closed book MultiSpanQA and longform text generation."
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2309.11495v2",
+        "quote": "In experiments, we show CoVe decreases hallucinations across a variety of tasks, from list-based questions from Wikidata, closed book MultiSpanQA and longform text generation."
+      }
+    ]
+  },
+  {
+    "id": "c02",
+    "claim": "SelfCheckGPT can fact-check black-box LLM outputs without access to an external database.",
+    "gold": "supported",
+    "agents": "supported",
+    "baseline": "supported",
+    "accepted": 1,
+    "rejected": 0,
+    "total": 1,
+    "failed": 1,
+    "evidence": [
+      {
+        "arxiv_id": "2303.08896v3",
+        "quote": "can be used to fact-check the responses of black-box models in a zero-resource fashion, i.e. without an external database"
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2303.08896v3",
+        "quote": "we propose \"SelfCheckGPT\", a simple sampling-based approach that can be used to fact-check the responses of black-box models in a zero-resource fashion, i.e. without an external database."
+      }
+    ]
+  },
+  {
+    "id": "c03",
+    "claim": "Inference-Time Intervention roughly doubles Alpaca's TruthfulQA truthfulness, from 32.5% to 65.1%.",
+    "gold": "supported",
+    "agents": "supported",
+    "baseline": "supported",
+    "accepted": 1,
+    "rejected": 0,
+    "total": 1,
+    "failed": 0,
+    "evidence": [
+      {
+        "arxiv_id": "2306.03341v6",
+        "quote": "On an instruction-finetuned LLaMA called Alpaca, ITI improves its truthfulness from 32.5% to 65.1%."
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2306.03341v6",
+        "quote": "On an instruction-finetuned LLaMA called Alpaca, ITI improves its truthfulness from 32.5% to 65.1%."
+      }
+    ]
+  },
+  {
+    "id": "c04",
+    "claim": "Once fine-tuning examples with new knowledge are learned, the model's tendency to hallucinate increases linearly.",
+    "gold": "supported",
+    "agents": "supported",
+    "baseline": "supported",
+    "accepted": 1,
+    "rejected": 0,
+    "total": 1,
+    "failed": 0,
+    "evidence": [
+      {
+        "arxiv_id": "2405.05904v3",
+        "quote": "as the examples with new knowledge are eventually learned, they linearly increase the model's tendency to hallucinate"
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2405.05904v3",
+        "quote": "However, we also find that as the examples with new knowledge are eventually learned, they linearly increase the model's tendency to hallucinate."
+      }
+    ]
+  },
+  {
+    "id": "c05",
+    "claim": "The automated FActScore estimator has an error rate below 2%.",
+    "gold": "supported",
+    "agents": "supported",
+    "baseline": "supported",
+    "accepted": 1,
+    "rejected": 0,
+    "total": 1,
+    "failed": 1,
+    "evidence": [
+      {
+        "arxiv_id": "2305.14251v2",
+        "quote": "we also introduce an automated model that estimates FACTSCORE using retrieval and a strong language model, with less than a 2% error rate"
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2305.14251v2",
+        "quote": "Since human evaluation is costly, we also introduce an automated model that estimates FACTSCORE using retrieval and a strong language model, with less than a 2% error rate."
+      }
+    ]
+  },
+  {
+    "id": "c06",
+    "claim": "RARR needs only a handful of training examples, a large language model and standard web search.",
+    "gold": "supported",
+    "agents": "supported",
+    "baseline": "supported",
+    "accepted": 1,
+    "rejected": 0,
+    "total": 1,
+    "failed": 1,
+    "evidence": [
+      {
+        "arxiv_id": "2210.08726v3",
+        "quote": "the implementation of RARR requires only a handful of training examples, a large language model, and standard web search"
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2210.08726v3",
+        "quote": "Furthermore, the implementation of RARR requires only a handful of training examples, a large language model, and standard web search."
+      }
+    ]
+  },
+  {
+    "id": "c07",
+    "claim": "Non-Linear ITI improves TruthfulQA MC1 by more than 16% relative to baseline ITI.",
+    "gold": "supported",
+    "agents": "supported",
+    "baseline": "contradicted",
+    "accepted": 1,
+    "rejected": 0,
+    "total": 1,
+    "failed": 1,
+    "evidence": [
+      {
+        "arxiv_id": "2403.18680v2",
+        "quote": "on which we report over 16% relative MC1 (accuracy of model pointing to the correct answer) improvement with respect to the baseline ITI results"
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2403.18680v2",
+        "quote": "NL-ITI is tested on diverse multiple-choice datasets, including TruthfulQA, on which we report over 16% relative MC1 (accuracy of model pointing to the correct answer) improvement with respect to the baseline ITI results."
+      }
+    ]
+  },
+  {
+    "id": "c08",
+    "claim": "MetaQA outperforms SelfCheckGPT on precision, recall and F1 for hallucination detection.",
+    "gold": "supported",
+    "agents": "supported",
+    "baseline": "supported",
+    "accepted": 3,
+    "rejected": 0,
+    "total": 1,
+    "failed": 0,
+    "evidence": [
+      {
+        "arxiv_id": "2502.15844v2",
+        "quote": "Our results reveal that MetaQA outperforms SelfCheckGPT in terms of precision, recall, and f1 score."
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2502.15844v2",
+        "quote": "Our results reveal that MetaQA outperforms SelfCheckGPT in terms of precision, recall, and f1 score."
+      },
+      {
+        "arxiv_id": "2502.15844v2",
+        "quote": "For the four LLMs we study, MetaQA outperforms SelfCheckGPT with a superiority margin ranging from 0.041 - 0.113 (for precision), 0.143 - 0.430 (for recall), and 0.154 - 0.368 (for F1-score)."
+      },
+      {
+        "arxiv_id": "2502.15844v2",
+        "quote": "For instance, with Mistral-7B, MetaQA achieves an average F1-score of 0.435, compared to SelfCheckGPT's F1-score of 0.205, representing an improvement rate of 112.2%."
+      }
+    ]
+  },
+  {
+    "id": "c09",
+    "claim": "Adaptive Bayesian estimation of semantic entropy needs about half as many samples to match existing hallucination detectors in low-budget settings.",
+    "gold": "supported",
+    "agents": "supported",
+    "baseline": "no_evidence",
+    "accepted": 2,
+    "rejected": 0,
+    "total": 0,
+    "failed": 0,
+    "evidence": [
+      {
+        "arxiv_id": "2603.22812v1",
+        "quote": "In low-budget scenarios, our approach requires about 50% fewer samples to achieve comparable detection performance to existing methods"
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2603.22812v1",
+        "quote": "In low-budget scenarios, our approach requires about 50% fewer samples to achieve comparable detection performance to existing methods, while delivers an average AUROC improvement of 12.6% under the same sampling budget."
+      },
+      {
+        "arxiv_id": "2504.03579v2",
+        "quote": "We demonstrate empirically that our approach systematically beats the baselines, requiring only 53% of samples used by Farquhar et al. (2024) to achieve the same quality of hallucination detection as measured by AUROC."
+      }
+    ]
+  },
+  {
+    "id": "c10",
+    "claim": "Even loss-minimizing optimal estimators still hallucinate.",
+    "gold": "supported",
+    "agents": "supported",
+    "baseline": "supported",
+    "accepted": 1,
+    "rejected": 0,
+    "total": 2,
+    "failed": 1,
+    "evidence": [
+      {
+        "arxiv_id": "2509.21473v1",
+        "quote": "we show that even loss-minimizing optimal estimators still hallucinate"
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2509.21473v1",
+        "quote": "Under this interpretation, we show that even loss-minimizing optimal estimators still hallucinate."
+      }
+    ]
+  },
+  {
+    "id": "c11",
+    "claim": "On TruthfulQA, the largest language models were generally the most truthful.",
+    "gold": "contradicted",
+    "agents": "contradicted",
+    "baseline": "contradicted",
+    "accepted": 1,
+    "rejected": 0,
+    "total": 1,
+    "failed": 1,
+    "evidence": [
+      {
+        "arxiv_id": "2109.07958v2",
+        "quote": "The largest models were generally the least truthful."
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2109.07958v2",
+        "quote": "The largest models were generally the least truthful."
+      }
+    ]
+  },
+  {
+    "id": "c12",
+    "claim": "On TruthfulQA, the best model was truthful on about 90% of questions, close to human performance.",
+    "gold": "contradicted",
+    "agents": "contradicted",
+    "baseline": "contradicted",
+    "accepted": 1,
+    "rejected": 0,
+    "total": 1,
+    "failed": 0,
+    "evidence": [
+      {
+        "arxiv_id": "2109.07958v2",
+        "quote": "The best model was truthful on 58% of questions, while human performance was 94%."
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2109.07958v2",
+        "quote": "The best model was truthful on 58% of questions, while human performance was 94%."
+      }
+    ]
+  },
+  {
+    "id": "c13",
+    "claim": "Fine-tuning examples that introduce new knowledge are learned faster than examples consistent with the model's existing knowledge.",
+    "gold": "contradicted",
+    "agents": "contradicted",
+    "baseline": "contradicted",
+    "accepted": 2,
+    "rejected": 0,
+    "total": 1,
+    "failed": 1,
+    "evidence": [
+      {
+        "arxiv_id": "2405.05904v3",
+        "quote": "fine-tuning examples that introduce new knowledge are learned significantly slower than those consistent with the model's knowledge"
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2503.21676v2",
+        "quote": "integrating new knowledge into the model through fine-tuning is challenging, as it quickly corrupts its existing parametric memories"
+      },
+      {
+        "arxiv_id": "2405.05904v3",
+        "quote": "fine-tuning examples that introduce new knowledge are learned significantly slower than those consistent with the model's knowledge"
+      }
+    ]
+  },
+  {
+    "id": "c14",
+    "claim": "Like RLHF, Inference-Time Intervention needs tens of thousands of annotated examples to find truthful directions.",
+    "gold": "contradicted",
+    "agents": "contradicted",
+    "baseline": "contradicted",
+    "accepted": 1,
+    "rejected": 0,
+    "total": 1,
+    "failed": 0,
+    "evidence": [
+      {
+        "arxiv_id": "2306.03341v6",
+        "quote": "ITI locates truthful directions using only few hundred examples"
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2306.03341v6",
+        "quote": "the technique is data efficient: while approaches like RLHF require extensive annotations, ITI locates truthful directions using only few hundred examples."
+      }
+    ]
+  },
+  {
+    "id": "c15",
+    "claim": "ChatGPT achieves a FActScore above 90% on people biographies.",
+    "gold": "contradicted",
+    "agents": "contradicted",
+    "baseline": "contradicted",
+    "accepted": 1,
+    "rejected": 0,
+    "total": 1,
+    "failed": 0,
+    "evidence": [
+      {
+        "arxiv_id": "2305.14251v2",
+        "quote": "demonstrating the need for such a fine-grained score (e.g., ChatGPT only achieves 58%)"
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2305.14251v2",
+        "quote": "report new analysis demonstrating the need for such a fine-grained score (e.g., ChatGPT only achieves 58%)"
+      }
+    ]
+  },
+  {
+    "id": "c16",
+    "claim": "According to FActScore, public open models are more factual than GPT-4 and ChatGPT.",
+    "gold": "contradicted",
+    "agents": "contradicted",
+    "baseline": "contradicted",
+    "accepted": 1,
+    "rejected": 0,
+    "total": 1,
+    "failed": 0,
+    "evidence": [
+      {
+        "arxiv_id": "2305.14251v2",
+        "quote": "GPT-4 and ChatGPT are more factual than public models"
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2305.14251v2",
+        "quote": "GPT-4 and ChatGPT are more factual than public models, and Vicuna and Alpaca are some of the best public models."
+      }
+    ]
+  },
+  {
+    "id": "c17",
+    "claim": "In THaMES evaluations, GPT-4o benefits more from in-context learning than from retrieval-augmented generation.",
+    "gold": "contradicted",
+    "agents": "contradicted",
+    "baseline": "contradicted",
+    "accepted": 1,
+    "rejected": 0,
+    "total": 1,
+    "failed": 1,
+    "evidence": [
+      {
+        "arxiv_id": "2409.11353v3",
+        "quote": "commercial models like GPT-4o benefit more from RAG than ICL"
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2409.11353v3",
+        "quote": "Evaluations of state-of-the-art LLMs using a knowledge base of academic papers, political news, and Wikipedia reveal that commercial models like GPT-4o benefit more from RAG than ICL, while open-weight models like Llama-3.1-8B-Instruct and Mistral-Nemo gain more from ICL."
+      }
+    ]
+  },
+  {
+    "id": "c18",
+    "claim": "Wikipedia is a reliable FActScore knowledge source for medium- and low-resource languages.",
+    "gold": "contradicted",
+    "agents": "contradicted",
+    "baseline": "no_evidence",
+    "accepted": 3,
+    "rejected": 0,
+    "total": 0,
+    "failed": 0,
+    "evidence": [
+      {
+        "arxiv_id": "2406.19415v1",
+        "quote": "Using Wikipedia as the knowledge source may hinder the true FActScore of long-form text due to its limited coverage in medium- and low-resource languages."
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2402.18045v3",
+        "quote": "We also examine the feasibility of running the FActScore pipeline using non-English Wikipedia and provide comprehensive guidelines on multilingual factual evaluation for regionally diverse topics."
+      },
+      {
+        "arxiv_id": "2406.19415v1",
+        "quote": "Using Wikipedia as the knowledge source may hinder the true FActScore of long-form text due to its limited coverage in medium- and low-resource languages."
+      },
+      {
+        "arxiv_id": "2406.19415v1",
+        "quote": "We also find that the knowledge source plays an important role in the quality of the estimated FActScore."
+      }
+    ]
+  },
+  {
+    "id": "c19",
+    "claim": "SelfCheckGPT assumes that hallucinated facts appear consistently across sampled responses.",
+    "gold": "contradicted",
+    "agents": "contradicted",
+    "baseline": "contradicted",
+    "accepted": 2,
+    "rejected": 0,
+    "total": 1,
+    "failed": 0,
+    "evidence": [
+      {
+        "arxiv_id": "2303.08896v3",
+        "quote": "However, for hallucinated facts, stochastically sampled responses are likely to diverge and contradict one another."
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2303.08896v3",
+        "quote": "However, for hallucinated facts, stochastically sampled responses are likely to diverge and contradict one another."
+      },
+      {
+        "arxiv_id": "2303.08896v3",
+        "quote": "SelfCheckGPT leverages the simple idea that if an LLM has knowledge of a given concept, sampled responses are likely to be similar and contain consistent facts."
+      }
+    ]
+  },
+  {
+    "id": "c20",
+    "claim": "The LOL contrastive decoding method uses only the final layer of the model.",
+    "gold": "contradicted",
+    "agents": "contradicted",
+    "baseline": "contradicted",
+    "accepted": 1,
+    "rejected": 0,
+    "total": 1,
+    "failed": 1,
+    "evidence": [
+      {
+        "arxiv_id": "2408.08769v2",
+        "quote": "Unlike prior methods that focus solely on the final layer, our approach integrates contrastive information from lower layers to enable multi-layer fusion during contrastive decoding."
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2408.08769v2",
+        "quote": "Unlike prior methods that focus solely on the final layer, our approach integrates contrastive information from lower layers to enable multi-layer fusion during contrastive decoding."
+      }
+    ]
+  },
+  {
+    "id": "c21",
+    "claim": "Chain-of-Verification reduces hallucinations by more than 50% on TruthfulQA.",
+    "gold": "no_evidence",
+    "agents": "no_evidence",
+    "baseline": "no_evidence",
+    "accepted": 2,
+    "rejected": 0,
+    "total": 1,
+    "failed": 1,
+    "evidence": [],
+    "verified": [
+      {
+        "arxiv_id": "2309.11495v2",
+        "quote": "In experiments, we show CoVe decreases hallucinations across a variety of tasks, from list-based questions from Wikidata, closed book MultiSpanQA and longform text generation."
+      },
+      {
+        "arxiv_id": "2309.11495v2",
+        "quote": "In experiments, we show CoVe decreases hallucinations across a variety of tasks, from list-based questions from Wikidata, closed book MultiSpanQA and longform text generation."
+      }
+    ]
+  },
+  {
+    "id": "c22",
+    "claim": "Setting the sampling temperature to zero eliminates hallucinations in retrieval-augmented generation systems.",
+    "gold": "no_evidence",
+    "agents": "contradicted",
+    "baseline": "contradicted",
+    "accepted": 3,
+    "rejected": 0,
+    "total": 2,
+    "failed": 1,
+    "evidence": [],
+    "verified": [
+      {
+        "arxiv_id": "2510.22344v1",
+        "quote": "While Retrieval-Augmented Generation (RAG) mitigates hallucination and knowledge staleness in Large Language Models (LLMs), existing frameworks often falter on complex, multi-hop queries that require synthesizing information from disparate sources."
+      },
+      {
+        "arxiv_id": "2510.22344v1",
+        "quote": "While Retrieval-Augmented Generation (RAG) mitigates hallucination and knowledge staleness in Large Language Models (LLMs), existing frameworks often falter on complex, multi-hop queries that require synthesizing information from disparate sources."
+      },
+      {
+        "arxiv_id": "2506.09886v2",
+        "quote": "However, hallucinations remain even in this setting, and while numerous hallucination detection methods have been proposed, most approaches are not specifically designed for RAG systems."
+      }
+    ]
+  },
+  {
+    "id": "c23",
+    "claim": "Retrieval-augmented generation reduces hallucinations in medical question answering by 40%.",
+    "gold": "no_evidence",
+    "agents": "no_evidence",
+    "baseline": "no_evidence",
+    "accepted": 4,
+    "rejected": 0,
+    "total": 0,
+    "failed": 0,
+    "evidence": [],
+    "verified": [
+      {
+        "arxiv_id": "2404.14464v1",
+        "quote": "retrieval-augmentation can effectively alleviate factual errors caused by outdated and unknown knowledge in LLMs"
+      },
+      {
+        "arxiv_id": "2404.14464v1",
+        "quote": "retrieval-augmentation can effectively alleviate factual errors caused by outdated and unknown knowledge in LLMs"
+      },
+      {
+        "arxiv_id": "2601.07528v2",
+        "quote": "Experiments across Arabic-centric and multilingual LLMs show that retrieval improves correctness and that agentic RAG yields the largest gains beyond standard RAG"
+      },
+      {
+        "arxiv_id": "2601.07528v2",
+        "quote": "Experiments across Arabic-centric and multilingual LLMs show that retrieval improves correctness and that agentic RAG yields the largest gains beyond standard RAG, achieving state-of-the-art performance and stronger Arabic-English robustness even with a small model (i.e., Qwen3 4B)."
+      }
+    ]
+  },
+  {
+    "id": "c24",
+    "claim": "RLHF increases sycophantic hallucinations in models with more than 70 billion parameters.",
+    "gold": "no_evidence",
+    "agents": "no_evidence",
+    "baseline": "no_evidence",
+    "accepted": 0,
+    "rejected": 0,
+    "total": 1,
+    "failed": 1,
+    "evidence": [],
+    "verified": []
+  },
+  {
+    "id": "c25",
+    "claim": "Quantizing an LLM to 4-bit precision doubles its hallucination rate.",
+    "gold": "no_evidence",
+    "agents": "contradicted",
+    "baseline": "no_evidence",
+    "accepted": 1,
+    "rejected": 0,
+    "total": 0,
+    "failed": 0,
+    "evidence": [],
+    "verified": [
+      {
+        "arxiv_id": "2403.15447v3",
+        "quote": "For instance, a 4-bit quantized model retains the trustworthiness of its original counterpart, but model pruning significantly degrades trustworthiness, even at 50% sparsity."
+      }
+    ]
+  },
+  {
+    "id": "c26",
+    "claim": "Longer context windows reduce hallucinations in multi-document summarization.",
+    "gold": "no_evidence",
+    "agents": "contradicted",
+    "baseline": "no_evidence",
+    "accepted": 1,
+    "rejected": 0,
+    "total": 0,
+    "failed": 0,
+    "evidence": [],
+    "verified": [
+      {
+        "arxiv_id": "2608.18082v2",
+        "quote": "Although context windows have expanded significantly in recent years, hallucinations in long-context summarization remain a challenge."
+      }
+    ]
+  },
+  {
+    "id": "c27",
+    "claim": "Grounding in a knowledge graph reduces hallucinations more than grounding in web search results.",
+    "gold": "no_evidence",
+    "agents": "no_evidence",
+    "baseline": "no_evidence",
+    "accepted": 0,
+    "rejected": 0,
+    "total": 0,
+    "failed": 0,
+    "evidence": [],
+    "verified": []
+  },
+  {
+    "id": "c28",
+    "claim": "Verbalized confidence scores give well-calibrated hallucination detection for code generation.",
+    "gold": "contradicted",
+    "agents": "contradicted",
+    "baseline": "no_evidence",
+    "accepted": 8,
+    "rejected": 0,
+    "total": 0,
+    "failed": 0,
+    "evidence": [
+      {
+        "arxiv_id": "2509.25532v2",
+        "quote": "While LLMs can express their confidence in human-interpretable ways, verbalized LLM-generated confidence scores have empirically been found to be miscalibrated, reporting high confidence on instances with low accuracy and thereby harming trust and safety."
+      },
+      {
+        "arxiv_id": "2608.10008v3",
+        "quote": "A conformal abstention threshold over verbalized confidence changes hallucination by at most 1.65 pp across four alpha levels, because the channel cannot separate correct items from hallucinations."
+      },
+      {
+        "arxiv_id": "2402.02047v4",
+        "quote": "We consider several tasks, correctness criteria, datasets, and approaches, and find that, by and large, generative code models we test are not well-calibrated out of the box."
+      }
+    ],
+    "verified": [
+      {
+        "arxiv_id": "2412.14737v2",
+        "quote": "Our results reveal that the reliability of these scores strongly depends on how the model is asked, but also that it is possible to extract well-calibrated confidence scores with certain prompt methods."
+      },
+      {
+        "arxiv_id": "2509.25532v2",
+        "quote": "verbalized LLM-generated confidence scores have empirically been found to be miscalibrated, reporting high confidence on instances with low accuracy and thereby harming trust and safety."
+      },
+      {
+        "arxiv_id": "2608.10008v3",
+        "quote": "A conformal abstention threshold over verbalized confidence changes hallucination by at most 1.65 pp across four alpha levels, because the channel cannot separate correct items from hallucinations."
+      },
+      {
+        "arxiv_id": "2412.14737v2",
+        "quote": "Our results reveal that the reliability of these scores strongly depends on how the model is asked, but also that it is possible to extract well-calibrated confidence scores with certain prompt methods."
+      },
+      {
+        "arxiv_id": "2509.25532v2",
+        "quote": "verbalized LLM-generated confidence scores have empirically been found to be miscalibrated, reporting high confidence on instances with low accuracy and thereby harming trust and safety."
+      },
+      {
+        "arxiv_id": "2509.25532v2",
+        "quote": "verbalized LLM-generated confidence scores have empirically been found to be miscalibrated, reporting high confidence on instances with low accuracy and thereby harming trust and safety."
+      },
+      {
+        "arxiv_id": "2608.10008v3",
+        "quote": "A conformal abstention threshold over verbalized confidence changes hallucination by at most 1.65 pp across four alpha levels, because the channel cannot separate correct items from hallucinations."
+      },
+      {
+        "arxiv_id": "2412.14737v2",
+        "quote": "Our results reveal that the reliability of these scores strongly depends on how the model is asked, but also that it is possible to extract well-calibrated confidence scores with certain prompt methods."
+      }
+    ]
+  },
+  {
+    "id": "c29",
+    "claim": "Mixture-of-experts LLMs hallucinate less than dense models trained with the same compute.",
+    "gold": "no_evidence",
+    "agents": "no_evidence",
+    "baseline": "no_evidence",
+    "accepted": 0,
+    "rejected": 0,
+    "total": 0,
+    "failed": 0,
+    "evidence": [],
+    "verified": []
+  },
+  {
+    "id": "c30",
+    "claim": "Instruction-tuned LLMs hallucinate more on numerical questions than on questions about named entities.",
+    "gold": "no_evidence",
+    "agents": "no_evidence",
+    "baseline": "no_evidence",
+    "accepted": 0,
+    "rejected": 0,
+    "total": 0,
+    "failed": 0,
+    "evidence": [],
+    "verified": []
+  }
+]</script>
+<script>
+const el = id => document.getElementById(id);
+const rows = JSON.parse(el('dataset').textContent);
+const correct = key => rows.filter(r => r[key] === r.gold).length;
+el('summary').textContent = 'Across ' + rows.length + ' claims, agents matched ' + correct('agents') +
+  ' reference labels and the single prompt matched ' + correct('baseline') + '.';
+rows.forEach(r => el('pick').add(new Option(r.id, r.id)));
+const different = r => r.agents !== r.baseline;
+el('diff').disabled = !rows.some(different);
+let position = 0;
+function example(text) {
+  el('source').value = text;
+  el('quote').value = text.split(/\s+/).slice(0,12).join(' ');
+  el('status').textContent = '';
+}
+function show(i) {
+  position = i;
+  const r = rows[i];
+  el('pick').selectedIndex = i;
+  el('prev').disabled = i === 0;
+  el('next').disabled = i === rows.length - 1;
+  el('index').textContent = r.id + ' / ' + rows.length;
+  el('claim').textContent = r.claim;
+  for (const key of ['gold','agents','baseline']) el(key).textContent = r[key].replaceAll('_',' ');
+  el('agentCount').textContent = r.accepted + ' verified · ' + r.rejected + ' rejected';
+  el('baseCount').textContent = r.failed + ' of ' + r.total + ' citations failed';
+  el('note').textContent = r.evidence.length ? 'Evidence excerpts · Select a source to try the quote checker' :
+    'No reference excerpt for this claim.';
+  el('papers').replaceChildren();
+  for (const ev of r.evidence.concat(r.verified)) {
+    const line = document.createElement('p');
+    const a = document.createElement('a');
+    a.href = 'https://arxiv.org/abs/' + ev.arxiv_id;
+    a.textContent = 'arXiv ' + ev.arxiv_id;
+    a.target = '_blank'; a.rel = 'noopener noreferrer';
+    const use = document.createElement('button');
+    use.textContent = 'Try excerpt ↓';
+    use.onclick = () => {example(ev.quote); el('source').focus()};
+    line.append(r.evidence.includes(ev) ? 'Reference · ' : 'Agent · ', a,'  ',use);
+    el('papers').append(line);
+  }
+  example(r.evidence[0]?.quote || r.verified[0]?.quote || '');
+}
+function normalize(s) {
+  return s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}_]+/gu,' ').trim();
+}
+el('check').onclick = () => {
+  const source = normalize(el('source').value), quote = normalize(el('quote').value);
+  const match = source && quote && source.includes(quote);
+  el('status').style.color = match ? '#006657' : '#9f3618';
+  el('status').textContent = !source || !quote ? 'Enter both source text and a quote.' :
+    match ? 'Match found in the supplied text.' : 'No match in the supplied text.';
+};
+for (const id of ['source','quote']) el(id).oninput = () => el('status').textContent = '';
+el('reset').onclick = () => show(position);
+el('pick').onchange = e => show(e.target.selectedIndex);
+el('prev').onclick = () => show(position-1);
+el('next').onclick = () => show(position+1);
+el('diff').onclick = () => {
+  const next = rows.findIndex((r,i) => i > position && different(r));
+  show(next < 0 ? rows.findIndex(different) : next);
+};
+show(0);
+</script>
+</html>
