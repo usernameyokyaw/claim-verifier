@@ -1,12 +1,13 @@
 """Run the multi-agent system and the single-model baseline on the test set.
 
-Usage:  ANTHROPIC_API_KEY=... python scripts/run_eval.py [--limit N]
+Usage: python scripts/run_eval.py [--limit N] [--checkpoint results/trial.jsonl]
 Writes results/run-<timestamp>.json and prints a summary table.
 The numbers in the README must come from this script, never typed by hand.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -41,17 +42,44 @@ def summarise(rows: list[dict]) -> dict:
     return out
 
 
+def load_checkpoint(path: Path, claims: list[dict], llm) -> list[dict]:
+    metadata = {
+        "backend": type(llm).__name__,
+        "model": llm.model,
+        "dataset": hashlib.sha256(json.dumps(claims, sort_keys=True).encode()).hexdigest(),
+    }
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("x", encoding="utf-8") as file:
+            file.write(json.dumps(metadata) + "\n")
+        return []
+
+    with path.open(encoding="utf-8") as file:
+        if json.loads(file.readline()) != metadata:
+            raise ValueError("Checkpoint backend, model or dataset changed. Choose a new path.")
+        rows = [json.loads(line) for line in file]
+    for i, row in enumerate(rows):
+        if i >= len(claims) or (row["id"], row["claim"], row["gold"]) != (
+            claims[i]["id"], claims[i]["claim"], claims[i]["label"]
+        ):
+            raise ValueError("Checkpoint rows do not match the dataset order.")
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--checkpoint", type=Path, help="Save completed claims and resume the same run")
     args = ap.parse_args()
+    if args.limit is not None and args.limit < 1:
+        ap.error("--limit must be positive")
 
     claims = [json.loads(l) for l in (ROOT / "data/claims.jsonl").read_text().splitlines() if l.strip()]
     claims = claims[: args.limit] if args.limit else claims
     llm, lib = get_llm(), ArxivClient()
 
-    rows = []
-    for c in claims:
+    rows = load_checkpoint(args.checkpoint, claims, llm) if args.checkpoint else []
+    for c in claims[len(rows):]:
         t0 = time.time()
         a = verify_claim(c["claim"], llm, lib)
         b = baseline_claim(c["claim"], llm, lib)
@@ -61,6 +89,9 @@ def main():
             "baseline": b,
             "seconds": round(time.time() - t0, 1),
         })
+        if args.checkpoint:
+            with args.checkpoint.open("a", encoding="utf-8") as file:
+                file.write(json.dumps(rows[-1]) + "\n")
         print(f"{c['id']}: gold={c['label']:<12} agents={a.get('label'):<12} baseline={b['label']}")
 
     summary = summarise(rows)

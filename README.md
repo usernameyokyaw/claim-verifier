@@ -1,5 +1,8 @@
 # claim-verifier
 
+[![Tests](https://github.com/usernameyokyaw/claim-verifier/actions/workflows/tests.yml/badge.svg)](https://github.com/usernameyokyaw/claim-verifier/actions/workflows/tests.yml)
+[MIT license](LICENSE) · [Results](#evaluation) · [Contribute](CONTRIBUTING.md)
+
 A Python and LangGraph tool that checks research claims against arXiv
 abstracts. It labels each claim **supported**, **contradicted** or
 **no evidence**. You can inspect the quotes that passed the citation check.
@@ -14,6 +17,12 @@ Choose **Next disagreement** to see where the systems differ. In the quote
 checker, click **Check quote**, change a word and check again. You can also
 paste your own abstract and quote. The browser compares text locally.
 For a fresh arXiv search and model prediction, use the CLI below.
+
+## Verify the published numbers offline
+
+After setup, run `python -m pytest -q tests/test_public_results.py`.
+The tests compare the dataset, interactive demo and per-claim CSV, then
+recalculate both rows of the results table. They do not rerun inference.
 
 ## Why
 
@@ -63,6 +72,7 @@ This small development set includes a corrected label for
 for c22, c25 and c26, all labelled **no evidence**. These count as errors
 and merit manual review.
 
+All 30 reference labels [await independent review](data/README.md).
 The systems differ in search access and number of model calls,
 so this comparison cannot isolate the effect of the checker alone.
 
@@ -86,7 +96,16 @@ python scripts/check_claim.py "The largest language models are the most truthful
 python scripts/run_eval.py
 ```
 
-Each evaluation saves a timestamped JSON file under `results/`. Model outputs
+Each evaluation saves a timestamped JSON file under `results/`. To protect
+long runs against interruptions, use a new checkpoint name for each run:
+
+```bash
+python scripts/run_eval.py --checkpoint results/trial-01.jsonl
+```
+
+Repeat the same command to resume. The script checks the model setting,
+backend and dataset before skipping completed claims. Start a fresh file
+after changing prompts or code. Model outputs
 and arXiv search results can vary between runs.
 
 ## How this was built

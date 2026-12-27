@@ -1,11 +1,19 @@
-# Test set
+# Development dataset
 
-`claims.jsonl` will hold 30 hand-labelled claims (10 supported, 10 contradicted,
-10 no evidence) on one narrow topic. One JSON object per line:
+`claims.jsonl` contains 30 claims about reducing hallucinations in language
+models. The current split is 10 supported, 11 contradicted and 9 with no
+evidence. See the [c28 correction](../docs/decisions.md) for the change
+from the original balanced split.
 
-```json
-{"id": "c01", "claim": "...", "label": "supported|contradicted|no_evidence", "evidence": [{"arxiv_id": "...", "quote": "..."}]}
-```
+Each line has a unique `id`, the `claim`, a provisional `label`, a list of
+`evidence` entries (arXiv ID and verbatim abstract excerpt), and a
+`needs_review` flag. All 30 records await independent review.
 
-Every `evidence` entry must pass `claim_verifier.verify.check_citation` before
-it goes into the file, so the test set itself contains no made-up citations.
+- **supported** means the cited abstract provides evidence for the claim.
+- **contradicted** means the cited abstract provides evidence against it.
+- **no_evidence** means the search found insufficient evidence. It does
+  not establish that the claim is false or that no relevant paper exists.
+
+Run `python scripts/validate_test_set.py` from the repository root to check
+the reference quotes online. A match verifies wording only. Review the
+scope, direction and strength of each claim separately.
