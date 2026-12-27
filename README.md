@@ -1,13 +1,17 @@
 # claim-verifier
 
 [![Tests](https://github.com/usernameyokyaw/claim-verifier/actions/workflows/tests.yml/badge.svg)](https://github.com/usernameyokyaw/claim-verifier/actions/workflows/tests.yml)
-[MIT license](LICENSE) · [Results](#evaluation) · [Contribute](CONTRIBUTING.md)
+[MIT license](https://github.com/usernameyokyaw/claim-verifier/blob/main/LICENSE) · [Results](#evaluation) · [Contribute](https://github.com/usernameyokyaw/claim-verifier/blob/main/CONTRIBUTING.md)
 
 A Python and LangGraph tool that checks research claims against arXiv
 abstracts. It labels each claim **supported**, **contradicted** or
 **no evidence**. You can inspect the quotes that passed the citation check.
 
 ## Try the demo
+
+[Open the interactive demo](https://usernameyokyaw.github.io/claim-verifier/demo.html)
+to explore all 30 recorded examples directly in your browser.
+
 
 [Download the standalone demo](https://raw.githubusercontent.com/usernameyokyaw/claim-verifier/main/docs/demo.html)
 (save as `demo.html` and open it in a browser). No installation or API key required.
@@ -17,6 +21,23 @@ Choose **Next disagreement** to see where the systems differ. In the quote
 checker, click **Check quote**, change a word and check again. You can also
 paste your own abstract and quote. The browser compares text locally.
 For a fresh arXiv search and model prediction, use the CLI below.
+
+## Package CLI
+
+Install from the repository root with `python -m pip install .`.
+The distribution name is `arxiv-claim-verifier`. The Python import is
+`claim_verifier`. Python 3.10 or newer is required.
+
+Check an excerpt against the current arXiv abstract without an LLM:
+
+```bash
+arxiv-claim-verifier quote 2309.11495v2 "In experiments, we show CoVe decreases hallucinations"
+```
+
+Exit status 0 means a match, 1 means verification failed, and 2 indicates
+invalid input or a network error. For model-based evaluation, install
+`python -m pip install ".[agents]"` and configure the backend below.
+The command `arxiv-claim-verifier claim "Your research claim"` invokes the model.
 
 ## Verify the published numbers offline
 
@@ -50,7 +71,7 @@ Claim ──► Researcher agent ──► Citation checker ──► Critic age
 ## Evaluation
 
 One full run on 2026-12-27 (UTC) using Claude Code (`sonnet`) for both
-systems. The [30 claims](data/claims.jsonl) concern hallucination reduction
+systems. The [30 claims](https://github.com/usernameyokyaw/claim-verifier/blob/main/data/claims.jsonl) concern hallucination reduction
 in language models. The reference set contains 10 supported claims,
 11 contradicted claims and 9 with no evidence. All 23 reference quotes
 passed the separate arXiv check.
@@ -60,7 +81,7 @@ passed the separate arXiv check.
 | Agents with arXiv search | 27/30 (90.0%) | 46 | 0 |
 | Single prompt without search | 25/30 (83.3%) | 24 | 13 |
 
-[Inspect the per-claim results](docs/evaluation.csv) · [Demo source](docs/demo.html)
+[Inspect the per-claim results](https://github.com/usernameyokyaw/claim-verifier/blob/main/docs/evaluation.csv) · [Demo source](https://github.com/usernameyokyaw/claim-verifier/blob/main/docs/demo.html)
 
 The checker looks up the paper and matches the normalized quote against
 its abstract. A mismatch can be a paraphrase. A match alone cannot establish
@@ -68,11 +89,11 @@ that the quote supports the claim. The agents discard failed citations
 before synthesis. The baseline is checked after generation.
 
 This small development set includes a corrected label for
-[c28](docs/decisions.md) following an earlier run. The agents predicted **contradicted**
+[c28](https://github.com/usernameyokyaw/claim-verifier/blob/main/docs/decisions.md) following an earlier run. The agents predicted **contradicted**
 for c22, c25 and c26, all labelled **no evidence**. These count as errors
 and merit manual review.
 
-All 30 reference labels [await independent review](data/README.md).
+All 30 reference labels [await independent review](https://github.com/usernameyokyaw/claim-verifier/blob/main/data/README.md).
 The systems differ in search access and number of model calls,
 so this comparison cannot isolate the effect of the checker alone.
 
@@ -112,8 +133,8 @@ and arXiv search results can vary between runs.
 
 This project is developed with AI coding agents under my direction: I design the
 architecture, write the test labels, and review every change; the agents write
-most of the code. See the [decision log](docs/decisions.md).
+most of the code. See the [decision log](https://github.com/usernameyokyaw/claim-verifier/blob/main/docs/decisions.md).
 
 ## License
 
-The code is available under the [MIT License](LICENSE).
+The code is available under the [MIT License](https://github.com/usernameyokyaw/claim-verifier/blob/main/LICENSE).

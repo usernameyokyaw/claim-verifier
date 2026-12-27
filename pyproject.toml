@@ -1,21 +1,29 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "claim-verifier"
+name = "arxiv-claim-verifier"
 version = "0.1.0"
 description = "Multi-agent system that verifies research claims against real arXiv papers"
 readme = "README.md"
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = [
     "httpx>=0.27",
 ]
 
+[project.scripts]
+arxiv-claim-verifier = "claim_verifier.cli:main"
+
 [project.urls]
+Demo = "https://usernameyokyaw.github.io/claim-verifier/demo.html"
 Repository = "https://github.com/usernameyokyaw/claim-verifier"
 Issues = "https://github.com/usernameyokyaw/claim-verifier/issues"
 
 [project.optional-dependencies]
 agents = ["langgraph>=0.2", "anthropic>=0.40"]
-demo = ["gradio>=4.0"]
 dev = ["pytest>=8.0"]
 
 [tool.setuptools.packages.find]
