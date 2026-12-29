@@ -62,6 +62,10 @@ def test_parse_skips_error_entries():
     ("It changes the rate by -5% overall.", "rate by 5% overall"),
     ("We evaluate GPT-3.5 on this task.", "We evaluate GPT-3"),
     ("Trained on 10,000 examples.", "000 examples"),
+    ("A threshold of .5 works.", "threshold of 5 works"),
+    ("The value is -.5 here.", "value is .5 here"),
+    ("A shift of \u20135 dB.", "shift of 5 dB"),
+    ("A shift of $-$5 dB.", "shift of 5 dB"),
 ])
 def test_partial_words_and_numbers_do_not_match(abstract, quote):
     source = OnePaper(abstract)
@@ -73,6 +77,10 @@ def test_partial_words_and_numbers_do_not_match(abstract, quote):
     ("It improves from 32.5% to 65.1%.", "from 32.5% to 65.1%"),
     ("The change is \u22125 points.", "change is -5 points"),
     ("Scores rise by 5. Costs fall.", "rise by 5"),
+    ("A threshold of .5 works.", "threshold of 0.5"),
+    ("A shift of \u20135 dB.", "shift of -5 dB"),
+    ("Between 3\u20135 or 10$-$20 layers.", "between 3-5 or 10-20 layers"),
+    ("Trained on 10{,}000 images.", "trained on 10,000 images"),
 ])
 def test_formatting_differences_still_match(abstract, quote):
     source = OnePaper(abstract)

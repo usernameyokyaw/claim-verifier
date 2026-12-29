@@ -808,8 +808,11 @@ function show(i) {
   example(r.evidence[0]?.quote || r.verified[0]?.quote || '');
 }
 function normalize(s) {
-  const token = /(?:(?<![\p{L}\p{N}_\-\u2212])[-\u2212](?=\p{Nd}))?[\p{L}\p{N}_]+(?:(?<=\p{Nd})[.,](?=\p{Nd})[\p{L}\p{N}_]+)*/gu;
-  return (s.normalize('NFKC').toLowerCase().match(token) || []).join(' ').replaceAll('\u2212','-');
+  const token = /(?:(?<![\p{L}\p{N}_\-])(?<![\p{L}\p{N}_]\$)-(?=\p{Nd}))?[\p{L}\p{N}_]+(?:(?<=\p{Nd})[.,](?=\p{Nd})[\p{L}\p{N}_]+)*/gu;
+  s = s.normalize('NFKC').toLowerCase().replaceAll('{,}', ',').replace(/[\u2212\u2013]/g, '-')
+    .replace(/(?<![\p{L}\p{N}_\-])(?<![\p{L}\p{N}_]\$)-\$(?=[\p{Nd}.])/gu, '-')
+    .replace(/(?<![\p{L}\p{N}_.])\.(?=\p{Nd})/gu, '0.');
+  return (s.match(token) || []).join(' ');
 }
 el('check').onclick = () => {
   const source = normalize(el('source').value), quote = normalize(el('quote').value);

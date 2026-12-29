@@ -38,12 +38,16 @@ class CheckResult:
 
 # A token is a word or a number. Numbers keep their sign, decimal point and
 # thousands separator, so "5" is not found inside "1.5", "-5" or "10,005".
-_TOKEN_RE = re.compile(r"(?:(?<![\w\-\u2212])[-\u2212](?=\d))?\w+(?:(?<=\d)[.,](?=\d)\w+)*")
+_TOKEN_RE = re.compile(r"(?:(?<![\w\-])(?<!\w\$)-(?=\d))?\w+(?:(?<=\d)[.,](?=\d)\w+)*")
 
 
 def normalize(text: str) -> str:
     text = unicodedata.normalize("NFKC", text).lower()
-    return " ".join(_TOKEN_RE.findall(text)).replace("\u2212", "-")
+    text = text.replace("{,}", ",")  # LaTeX thousands separator
+    text = re.sub("[\u2212\u2013]", "-", text)  # minus sign and en dash
+    text = re.sub(r"(?<![\w\-])(?<!\w\$)-\$(?=[\d.])", "-", text)  # -$5 and $-$5
+    text = re.sub(r"(?<![\w.])\.(?=\d)", "0.", text)  # .5 is 0.5
+    return " ".join(_TOKEN_RE.findall(text))
 
 
 def contains_quote(text: str, quote: str) -> bool:
