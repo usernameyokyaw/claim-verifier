@@ -24,8 +24,14 @@ For a fresh arXiv search and model prediction, use the CLI below.
 
 ## Package CLI
 
-Install from the repository root with `python -m pip install .`.
-The distribution name is `arxiv-claim-verifier`. The Python import is
+Install the current version from GitHub (requires Git):
+
+```bash
+python -m pip install "arxiv-claim-verifier @ git+https://github.com/usernameyokyaw/claim-verifier"
+```
+
+From a local clone, use `python -m pip install .` in the repository root.
+The package is not on PyPI yet. The distribution name is `arxiv-claim-verifier`. The Python import is
 `claim_verifier`. Python 3.10 or newer is required.
 
 Check an excerpt against the current arXiv abstract without an LLM:
@@ -35,8 +41,8 @@ arxiv-claim-verifier quote 2309.11495v2 "In experiments, we show CoVe decreases 
 ```
 
 Exit status 0 means a match, 1 means verification failed, and 2 indicates
-invalid input or a network error. For model-based evaluation, install
-`python -m pip install ".[agents]"` and configure the backend below.
+invalid input or a network error. For model-based evaluation, run
+`python -m pip install ".[agents]"` in a clone and configure the backend below.
 The command `arxiv-claim-verifier claim "Your research claim"` invokes the model.
 
 ## Use it as a library
