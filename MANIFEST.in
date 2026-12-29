@@ -2,3 +2,4 @@ include CONTRIBUTING.md
 include scripts/*.py
 include docs/demo.html docs/evaluation.csv docs/decisions.md
 include data/README.md data/claims.jsonl
+include examples/*.py examples/*.json

@@ -1,0 +1,64 @@
+name: Review a claim label
+description: Check one reference label against the cited or missing evidence.
+title: "[label review] cNN: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        All 30 reference labels await independent review. Claims c22, c25 and c26 are the most useful places to start.
+        Read the [label definitions](https://github.com/usernameyokyaw/claim-verifier/blob/main/data/README.md) first.
+        Agreeing with the current label is as useful as disagreeing. Please leave out credentials, private data and model logs.
+  - type: input
+    id: claim
+    attributes:
+      label: Claim ID
+      placeholder: c22
+    validations:
+      required: true
+  - type: dropdown
+    id: label
+    attributes:
+      label: Label you would assign
+      options:
+        - supported
+        - contradicted
+        - no_evidence
+        - The claim is too ambiguous to label
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: arXiv ID with version
+      description: Leave empty if you found no relevant paper.
+      placeholder: 2309.11495v2
+  - type: textarea
+    id: passage
+    attributes:
+      label: Exact sentence
+      description: Copy it verbatim and say whether it comes from the abstract or the full text.
+  - type: textarea
+    id: scope
+    attributes:
+      label: Does the source match the claim?
+      description: Compare the method, the models or population, and the measured outcome.
+    validations:
+      required: true
+  - type: textarea
+    id: reasoning
+    attributes:
+      label: Reasoning and remaining uncertainty
+      description: If you found no paper, list the searches you tried.
+    validations:
+      required: true
+  - type: dropdown
+    id: method
+    attributes:
+      label: How was this review done?
+      description: Only reviews where a person read the source count as independent human review.
+      options:
+        - I read the source myself
+        - I read the source myself, with AI assistance
+        - Mostly AI-generated
+    validations:
+      required: true
