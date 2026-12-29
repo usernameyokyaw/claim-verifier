@@ -19,4 +19,4 @@ description: Bir araştırma sorusunu kaynaklı biçimde araştırmak gerektiği
 4. **Notu yaz.** `basvuru/notlar/` altına her bulgu için: iddia, kaynak (yazar, yıl, URL/DOI), erişim tarihi, kalite puanı, kısa alıntı veya özet. Emin olmadığını "(teyit edilmeli)" ile işaretle.
 5. **Kaynakçaya ekle.** `basvuru/kaynaklar/KAYNAKCA.md` tablosuna APA 7 biçiminde satır ekle; "Doğrulandı mı" sütunu başta "Hayır".
 6. **Çelişkileri işaretle.** Kaynaklar çelişiyorsa notta "ÇELİŞKİ:" başlığıyla iki tarafı ve nedenini yaz; birini sessizce seçme.
-7. **Bitir.** Bulunamayan şeyi "bulunamadı" diye yaz, uydurma. Sonuçta kısa özet ve kalan boşlukları Kerem'e Türkçe bildir. Yeni kaynakları `kaynak-dogrulama` ile kontrol ettir.
+7. **Bitir.** Bulunamayan şeyi "bulunamadı" diye yaz, uydurma. Sonuçta kısa özet ve kalan boşlukları kullanıcıya Türkçe bildir. Yeni kaynakları `kaynak-dogrulama` ile kontrol ettir.
