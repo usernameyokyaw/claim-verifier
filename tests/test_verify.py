@@ -1,3 +1,5 @@
+import pytest
+
 from claim_verifier.arxiv_client import Paper, _parse, is_valid_id_format
 from claim_verifier.verify import Citation, check_citation, normalize
 
@@ -52,3 +54,34 @@ def test_parse_skips_error_entries():
     papers = _parse(xml)
     assert [p.arxiv_id for p in papers] == ["2401.00001v1"]
     assert papers[0].abstract == "S s"
+
+
+@pytest.mark.parametrize("abstract, quote", [
+    ("The method is unsafe for clinical use.", "safe for clinical use"),
+    ("It lowers the error by 1.5 percent.", "5 percent"),
+    ("It changes the rate by -5% overall.", "rate by 5% overall"),
+    ("We evaluate GPT-3.5 on this task.", "We evaluate GPT-3"),
+    ("Trained on 10,000 examples.", "000 examples"),
+])
+def test_partial_words_and_numbers_do_not_match(abstract, quote):
+    source = OnePaper(abstract)
+    assert not check_citation(Citation("2309.11495v2", quote), source).quote_found
+
+
+@pytest.mark.parametrize("abstract, quote", [
+    ("A 4-bit model, e.g. GPT-4, works.", "4 bit model e.g. gpt 4 works"),
+    ("It improves from 32.5% to 65.1%.", "from 32.5% to 65.1%"),
+    ("The change is \u22125 points.", "change is -5 points"),
+    ("Scores rise by 5. Costs fall.", "rise by 5"),
+])
+def test_formatting_differences_still_match(abstract, quote):
+    source = OnePaper(abstract)
+    assert check_citation(Citation("2309.11495v2", quote), source).ok
+
+
+class OnePaper:
+    def __init__(self, abstract):
+        self.paper = Paper("2309.11495v2", "Test fixture", abstract)
+
+    def get(self, arxiv_id):
+        return self.paper

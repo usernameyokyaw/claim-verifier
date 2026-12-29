@@ -36,20 +36,28 @@ class CheckResult:
         return self.paper_exists and self.quote_found
 
 
+# A token is a word or a number. Numbers keep their sign, decimal point and
+# thousands separator, so "5" is not found inside "1.5", "-5" or "10,005".
+_TOKEN_RE = re.compile(r"(?:(?<![\w\-\u2212])[-\u2212](?=\d))?\w+(?:(?<=\d)[.,](?=\d)\w+)*")
+
+
 def normalize(text: str) -> str:
     text = unicodedata.normalize("NFKC", text).lower()
-    text = re.sub(r"[^\w\s]", " ", text)
-    return " ".join(text.split())
+    return " ".join(_TOKEN_RE.findall(text)).replace("\u2212", "-")
+
+
+def contains_quote(text: str, quote: str) -> bool:
+    """True if the quote's whole words appear in order, without gaps."""
+    return f" {normalize(quote)} " in f" {normalize(text)} "
 
 
 def check_citation(citation: Citation, source: PaperSource) -> CheckResult:
     paper = source.get(citation.arxiv_id)
     if paper is None:
         return CheckResult(citation, False, False, "paper not found on arXiv")
-    quote = normalize(citation.quote)
-    if not quote:
+    if not normalize(citation.quote):
         return CheckResult(citation, True, False, "empty quote")
-    if quote in normalize(paper.abstract):
+    if contains_quote(paper.abstract, citation.quote):
         return CheckResult(citation, True, True, "quote found in abstract")
     return CheckResult(citation, True, False, "quote not in abstract")
 

@@ -808,11 +808,12 @@ function show(i) {
   example(r.evidence[0]?.quote || r.verified[0]?.quote || '');
 }
 function normalize(s) {
-  return s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}_]+/gu,' ').trim();
+  const token = /(?:(?<![\p{L}\p{N}_\-\u2212])[-\u2212](?=\p{Nd}))?[\p{L}\p{N}_]+(?:(?<=\p{Nd})[.,](?=\p{Nd})[\p{L}\p{N}_]+)*/gu;
+  return (s.normalize('NFKC').toLowerCase().match(token) || []).join(' ').replaceAll('\u2212','-');
 }
 el('check').onclick = () => {
   const source = normalize(el('source').value), quote = normalize(el('quote').value);
-  const match = source && quote && source.includes(quote);
+  const match = source && quote && (' ' + source + ' ').includes(' ' + quote + ' ');
   el('status').style.color = match ? '#006657' : '#9f3618';
   el('status').textContent = !source || !quote ? 'Enter both source text and a quote.' :
     match ? 'Match found in the supplied text.' : 'No match in the supplied text.';

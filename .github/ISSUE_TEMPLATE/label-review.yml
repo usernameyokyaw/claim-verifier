@@ -36,7 +36,7 @@ body:
     id: passage
     attributes:
       label: Exact sentence
-      description: Copy it verbatim and say whether it comes from the abstract or the full text.
+      description: Copy it verbatim from the abstract. Labels are based on abstracts, so put any full-text finding under reasoning.
   - type: textarea
     id: scope
     attributes:
