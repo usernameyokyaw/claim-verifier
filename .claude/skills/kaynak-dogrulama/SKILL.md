@@ -12,7 +12,7 @@ description: Metinde veya basvuru/kaynaklar/KAYNAKCA.md'de atıf yapılan kaynak
    - DOI/URL yoksa başlığı Google Scholar, DergiPark, YÖK Tez veya OpenAlex'te ara.
 3. **İddiayı kontrol et.** Kaynağın ilgili bölümünü bul. Sayı, tarih ve alıntı **birebir** mi? Kaynak iddiayı gerçekten destekliyor mu, yoksa abartıldı/yanlış anlaşıldı mı?
 4. **Hayali kaynak avı.** Şu işaretlere bak: açılmayan URL, DOI başka makaleye gidiyor, yazar-dergi uyuşmuyor, aranınca hiç sonuç yok, aşırı "tam uyan" başlık. Şüpheliyi uydurma say ve çıkarılmasını öner.
-5. **Tablo üret** (Kerem'e Türkçe):
+5. **Tablo üret** (kullanıcıya Türkçe):
 
    | Kaynak | Var mı | İddiayı destekliyor mu | Alıntı birebir mi | Durum |
    |---|---|---|---|---|
