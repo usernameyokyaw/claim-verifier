@@ -8,7 +8,7 @@ Open [the demo](docs/demo.html) locally, select the claim and follow
 the agent's arXiv links. Check whether the paper actually addresses
 the same method, population and outcome.
 
-[Open an issue](https://github.com/usernameyokyaw/claim-verifier/issues/new)
+[Open a label review](https://github.com/usernameyokyaw/claim-verifier/issues/new?template=label-review.yml)
 with the claim ID, proposed label, arXiv version, exact abstract sentence
 and your reasoning. A reason to keep the existing label is useful too.
 Please omit credentials, private data and unrelated model logs.

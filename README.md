@@ -39,6 +39,17 @@ invalid input or a network error. For model-based evaluation, install
 `python -m pip install ".[agents]"` and configure the backend below.
 The command `arxiv-claim-verifier claim "Your research claim"` invokes the model.
 
+## Use it as a library
+
+`check_citation` accepts any object with a `get(arxiv_id)` method that returns
+a `Paper` or `None`, so an application can check quotes against text it already
+has. [`examples/check_notes.py`](https://github.com/usernameyokyaw/claim-verifier/blob/main/examples/check_notes.py)
+checks reading notes against saved abstracts without network access or a model:
+
+```bash
+python examples/check_notes.py examples/notes.json examples/abstracts.json
+```
+
 ## Verify the published numbers offline
 
 After setup, run `python -m pytest -q tests/test_public_results.py`.
